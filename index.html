@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Итоги 2026: Путь Глеба</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0b0e14; --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.1); --blue: #66c0f4; --purple: #a855f7; --green: #10b981; --gold: #f59e0b; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; line-height: 1.5; overflow-x: hidden; }
+#bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+nav { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+.nav-btn { flex: 1; padding: 15px; background: var(--card); border: 1px solid var(--border); color: #888; border-radius: 10px; cursor: pointer; font-weight: 700; text-align: center; transition: 0.3s; min-width: 120px; }
+.nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.1); color: #fff; transform: translateY(-2px); }
+.nav-btn.active.blue { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 20px rgba(102,192,244,0.2); }
+.nav-btn.active.purple { border-color: var(--purple); color: var(--purple); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+.nav-btn.active.green { border-color: var(--green); color: var(--green); box-shadow: 0 0 20px rgba(16,185,129,0.2); }
+h1 { font-size: 2rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: -1px; }
+h2 { font-size: 1.4rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; transition: 0.3s; }
+.card:hover { border-color: rgba(255,255,255,0.2); }
+.text-blue { color: var(--blue); } .text-purple { color: var(--purple); } .text-green { color: var(--green); } .text-gold { color: var(--gold); }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+.record-val { font-size: 1.8rem; font-weight: 800; margin: 10px 0; }
+.record-lbl { color: #888; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+.record-cmt { font-style: italic; color: #aaa; font-size: 0.85rem; margin-top: 5px; }
+.top-item { display: flex; gap: 15px; margin-bottom: 15px; align-items: flex-start; }
+.top-rank { font-size: 2.5rem; font-weight: 900; opacity: 0.3; min-width: 50px; text-align: center; }
+.top-content { flex: 1; }
+.ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ach { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border-left: 3px solid #555; font-size: 0.8rem; }
+.ach.rare { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(245,158,11,0.1), transparent); }
+.ach-head { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; }
+.ach svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+.ach-meta { text-align: right; font-size: 0.7rem; color: var(--gold); margin-top: 4px; }
+.prog-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.matrix-col h4 { margin-bottom: 10px; font-size: 1rem; }
+.m-item { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; }
+.chart-box { display: flex; align-items: flex-end; justify-content: space-between; height: 200px; gap: 5px; padding-top: 20px; }
+.bar { flex: 1; background: rgba(255,255,255,0.1); border-radius: 4px 4px 0 0; position: relative; transition: height 1s ease, background 0.3s; cursor: pointer; }
+.bar:hover { background: rgba(255,255,255,0.3); }
+.bar-tip { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #000; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: 0.2s; margin-bottom: 5px; border: 1px solid var(--border); }
+.bar:hover .bar-tip { opacity: 1; }
+.bar-lbl { text-align: center; font-size: 0.7rem; color: #888; margin-top: 5px; }
+.winner { text-align: center; padding: 15px; background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2); border-radius: 10px; }
+.winner svg { width: 32px; height: 32px; fill: var(--gold); margin-bottom: 8px; }
+.vote-opt { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; cursor: pointer; margin-bottom: 6px; border: 1px solid transparent; transition: 0.2s; font-size: 0.9rem; }
+.vote-opt:hover { background: rgba(255,255,255,0.1); }
+.vote-opt.sel { background: rgba(245,158,11,0.15); border-color: var(--gold); color: var(--gold); }
+.vote-opt svg { width: 18px; height: 18px; fill: currentColor; opacity: 0; transform: scale(0); transition: 0.3s; }
+.vote-opt.sel svg { opacity: 1; transform: scale(1); }
+.news-filters { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+.f-btn { padding: 6px 14px; background: rgba(255,255,255,0.05); border-radius: 20px; font-size: 0.8rem; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+.f-btn.act { background: #fff; color: #000; font-weight: 600; }
+.news-item { cursor: pointer; }
+.news-tag { display: inline-block; padding: 2px 8px; background: rgba(255,255,255,0.1); border-radius: 4px; font-size: 0.7rem; margin-bottom: 8px; text-transform: uppercase; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal.open { display: flex; }
+.modal-box { background: #12161f; border: 1px solid var(--border); border-radius: 16px; padding: 30px; max-width: 600px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto; }
+.close-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+.btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; text-transform: uppercase; font-size: 0.9rem; }
+.btn-p { background: #fff; color: #000; } .btn-s { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.toast { position: fixed; bottom: 30px; right: 30px; background: var(--green); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: 700; transform: translateY(100px); transition: 0.3s; z-index: 200; }
+.toast.show { transform: translateY(0); }
+@media(max-width: 600px) { .ach-grid { grid-template-columns: 1fr; } .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="container">
+  <nav id="nav"></nav>
+  <main id="app"></main>
+</div>
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('modal').classList.remove('open')">&times;</button>
+    <h2 id="m-title" style="margin-top:0"></h2>
+    <div class="mono text-gold" id="m-meta" style="margin-bottom:15px"></div>
+    <p id="m-body" style="line-height:1.7; color:#ccc"></p>
+  </div>
+</div>
+<div class="toast" id="toast">Скопировано!</div>
+
+<script>
+const DATA = {
+  games: {
+    color: 'var(--blue)', cls: 'blue', title: 'ИГРЫ',
+    text: ['Твой архетип: <b>Тактический Коллекционер</b>. Ты мастерски балансируешь между соревновательными шутерами и глубокими сюжетными RPG.', 'Твой «Индекс пыльной полки» всего 12%, что намного лучше среднего показателя Steam (35%). Ты не просто покупаешь игры, ты в них играешь.', 'Абсолютный чемпион года — Cyber-Odyssey 2077, забравшая более 30% твоего времени. Ты опережаешь 85% игроков по глубине погружения в лор.', 'Прогноз на 2027: попробуй кооперативные инди-проекты. Твоя статистика показывает готовность к новым вызовам.'],
+    records: [{v:'14.5 ч.', l:'Самая длинная сессия', c:'В Cyber-Odyssey. Надеемся, ты пил воду.'}, {v:'46 дней', l:'Серия в сети', c:'Без единого пропуска в Steam.'}, {v:'Суббота', l:'Любимый день', c:'38% онлайна приходится на этот день.'}, {v:'21:00–03:00', l:'Пик активности', c:'Классический «Ночной рейдер». '}],
+    top5: [
+      {n:'Cyber-Odyssey 2077', h:'450ч', p:90, a:[{n:'Нетраннер', d:'Взломать 50 терминалов', r:1}, {n:'Легенда города', d:'Пройти все побочные квесты', r:0}]},
+      {n:'Baldur\'s Gate 4', h:'320ч', p:85, a:[{n:'Абсолютный герой', d:'Спасти город', r:0}, {n:'Мастер тактики', d:'Победа без потерь', r:1}]},
+      {n:'Hollow Knight: Silksong', h:'180ч', p:70, a:[{n:'Охотник', d:'Победить 100 боссов', r:1}, {n:'Картограф', d:'Открыть всю карту', r:0}]},
+      {n:'Counter-Strike 2', h:'150ч', p:60, a:[{n:'Глобал', d:'Достичь высшего звания', r:1}, {n:'Эйс', d:'Убить всю команду', r:0}]},
+      {n:'Stardew Valley 2', h:'120ч', p:50, a:[{n:'Магнат', d:'Заработать 10 млн', r:0}, {n:'Друг всех', d:'Макс. отношения со всеми', r:1}]}
+    ],
+    matrix: [{t:'Шутеры', i:[{n:'CS2',v:90},{n:'Apex',v:60},{n:'Valorant',v:40}]}, {t:'RPG', i:[{n:'Baldur\'s Gate 4',v:95},{n:'Cyber-Odyssey',v:90},{n:'Elden Ring',v:70}]}, {t:'Инди', i:[{n:'Silksong',v:85},{n:'Stardew 2',v:75},{n:'Hades II',v:60}]}],
+    awards: [{c:'Игра года', g:'Half-Life 3', p:'45%'}, {c:'Лучший сюжет', g:'The Elder Scrolls VI', p:'38%'}, {c:'Любимое дитя', g:'No Man\'s Sky', p:'89%'}, {c:'Лучший визуал', g:'Cyberpunk 2078', p:'51%'}, {c:'Инновации', g:'Portal: Resurrection', p:'64%'}, {c:'Лучший кооператив', g:'Lethal Company 2', p:'81%'}],
+    votes: ['Cyber-Odyssey 2077', 'Baldur\'s Gate 4', 'Hollow Knight: Silksong'],
+    news: [{t:'Анонс Half-Life 3 подтвержден', c:'Релизы', f:'Valve официально заявила о разработке после 20 лет тишины.'}, {t:'Рекорд онлайна: 50 млн', c:'Релизы', f:'Зимняя распродажа и новые хиты привлекли рекордное число игроков.'}, {t:'Обновление интерфейса Steam', c:'Обновления', f:'Улучшена навигация и добавлены новые функции семейного шеринга.'}, {t:'CS2 Major в Токио', c:'Обновления', f:'Российская команда заняла призовое место на турнире с фондом $2 млн.'}, {t:'Silksong получила дату', c:'Релизы', f:'Игра выйдет в конце 2026 года с полной поддержкой модов.'}, {t:'VACnet 3.0', c:'Обновления', f:'ИИ теперь анализирует поведение, количество читеров снизилось на 90%.'}]
+  },
+  study: {
+    color: 'var(--purple)', cls: 'purple', title: 'УЧЁБА',
+    text: ['Твой архетип: <b>Архитектор кода и знаний</b>. 2026 год стал временем невероятного интеллектуального роста и системного подхода.', 'Ты глубоко погрузился в изучение программирования, решая сложные алгоритмические задачи и создавая собственные рабочие проекты на C++.', 'Ты находишься на финишной прямой в освоении английского языка: уровень B1 (Intermediate) выполнен на <b>92%</b>. Ты уверенно ведешь диалоги и понимаешь грамматику без словаря.', 'Твоя успеваемость в школе безупречна. Отличные оценки по всем ключевым дисциплинам показывают, что ты опережаешь 85% сверстников по самоорганизации.'],
+    records: [{v:'6.5 ч.', l:'Фокус-марафон', c:'Непрерывного кодинга и подготовки без перерыва.'}, {v:'38 дней', l:'Серия учёбы', c:'Подряд практики кода и английского без пропусков.'}, {v:'100%', l:'Отличные оценки', c:'Безупречная четверть без единой помарки в журнале.'}, {v:'16:00–20:00', l:'Пик продуктивности', c:'Время максимальной концентрации и усвоения материала.'}],
+    top5: [
+      {n:'Программирование (C++ и Алгоритмы)', h:'350ч', p:95, a:[{n:'Архитектор кода', d:'100+ решённых задач', r:1}, {n:'Охотник на баги', d:'Компиляция с 1 раза', r:0}]},
+      {n:'Английский язык (B1, 92%)', h:'200ч', p:92, a:[{n:'Почти B1', d:'Уверенный разговор и грамматика', r:0}, {n:'Без словаря', d:'50+ дней практики без переводчика', r:1}]},
+      {n:'Школьная программа (Отлично)', h:'150ч', p:100, a:[{n:'Отличник года', d:'Высший балл по основным предметам', r:0}, {n:'Безупречная четверть', d:'Ни одной помарки в журнале', r:1}]},
+      {n:'Математика и Логика', h:'120ч', p:85, a:[{n:'Железная логика', d:'Решение олимпиадных задач', r:1}, {n:'Мастер уравнений', d:'100% правильных ответов в тестах', r:0}]},
+      {n:'Собственные пет-проекты', h:'80ч', p:60, a:[{n:'Первый релиз', d:'Работающая версия приложения', r:1}, {n:'Ночной кодер', d:'Марафон программирования 6+ часов', r:0}]}
+    ],
+    matrix: [{t:'Программирование', i:[{n:'Алгоритмы',v:90},{n:'Синтаксис C++',v:85},{n:'Git и GitHub',v:70}]}, {t:'Английский B1', i:[{n:'Грамматика',v:95},{n:'Аудирование',v:88},{n:'Разговорная речь',v:80}]}, {t:'Школа', i:[{n:'Математика',v:100},{n:'Физика',v:95},{n:'История',v:90}]}],
+    awards: [{c:'Прорыв года', g:'AI в образовании', p:'60%'}, {c:'Язык года', g:'Duolingo Max', p:'45%'}, {c:'Лучший язык', g:'C++ 26', p:'55%'}, {c:'Открытие', g:'Khan Academy AI', p:'70%'}, {c:'Инструмент', g:'Notion 3.0', p:'50%'}, {c:'Сообщество', g:'GitHub Student', p:'85%'}],
+    votes: ['Изучение C++', 'Английский B1 (92%)', 'Школьные олимпиады'],
+    news: [{t:'C++26: новые стандарты', c:'Программирование', f:'Новый стандарт обещает упростить написание безопасного и быстрого кода.'}, {t:'ИИ-репетиторы в школах', c:'Языки', f:'Нейросети адаптируют программу под темп ученика, ускоряя прогресс.'}, {t:'Рекорд на олимпиаде', c:'Программирование', f:'Школьники показывают невероятные результаты в алгоритмических задачах.'}, {t:'Английский B1: новые методики', c:'Языки', f:'Исследования показывают, что погружение в среду ускоряет прогресс на 40%.'}, {t:'GitHub для студентов', c:'Программирование', f:'Теперь доступны мощные AI-ассистенты для написания кода бесплатно.'}, {t:'Пет-проекты как портфолио', c:'Программирование', f:'Работодатели ценят реальный опыт больше, чем сухие теоретические знания.'}]
+  },
+  sport: {
+    color: 'var(--green)', cls: 'green', title: 'СПОРТ',
+    text: ['Твой архетип: <b>Король площадки</b>. 2026 год стал временем железной дисциплины и физических прорывов.', 'Ты сделал занятия баскетболом своей главной страстью, оттачивая бросок, дриблинг и понимание командной игры на площадке.', 'Твоя выносливость выросла колоссально. Ты способен поддерживать высокий темп игры на протяжении всех четырех четвертей, а взрывная сила достигла новых личных рекордов.', 'Ты не пропускаешь тренировки даже в плохую погоду. Твоя серия занятий говорит о зрелости, которая редко встречается в твоем возрасте.'],
+    records: [{v:'3.0 ч.', l:'Длительность тренировки', c:'Баскетбольная игра на площадке без потери концентрации.'}, {v:'24 недели', l:'Серия без пропусков', c:'Подряд тренировочных недель без единого пропуска.'}, {v:'Воскресенье', l:'Лучший день', c:'День длительных матчей и установки личных рекордов.'}, {v:'17:00–19:00', l:'Пик активности', c:'Идеальное время для максимальной физической отдачи.'}],
+    top5: [
+      {n:'Баскетбол (Тренировки и матчи)', h:'280ч', p:95, a:[{n:'Снайпер дуги', d:'Серия точных трёхочковых', r:1}, {n:'Хозяин площадки', d:'MVP дружеского матча', r:0}]},
+      {n:'ОФП и взрывная сила', h:'150ч', p:80, a:[{n:'Взрывной старт', d:'Быстрый рывок в отрыв', r:0}, {n:'Железные ноги', d:'Приседания с весом 1.5x', r:1}]},
+      {n:'Бег и кардио-выносливость', h:'120ч', p:75, a:[{n:'Дыхание марафонца', d:'4 четверти на одном пульсе', r:1}, {n:'Без пропусков', d:'Тренировки в любую погоду', r:0}]},
+      {n:'Турник и силовая база', h:'90ч', p:70, a:[{n:'Железный хват', d:'15 чистых подтягиваний', r:1}, {n:'Новый рекорд', d:'Увеличение максимума на 2 раза', r:0}]},
+      {n:'Растяжка и восстановление', h:'60ч', p:60, a:[{n:'Кошачья ловкость', d:'Идеальный баланс и гибкость', r:0}, {n:'Дисциплина', d:'Регулярная растяжка после игр', r:1}]}
+    ],
+    matrix: [{t:'Баскетбол', i:[{n:'Трёхочковые',v:85},{n:'Дриблинг',v:80},{n:'Защита',v:75}]}, {t:'Выносливость', i:[{n:'Челночный бег',v:90},{n:'Длительный бег',v:85},{n:'Спринт 30м',v:80}]}, {t:'Сила и ловкость', i:[{n:'Вертикальный прыжок',v:70},{n:'Подтягивания',v:85},{n:'Пресс и кор',v:90}]}],
+    awards: [{c:'Прорыв года', g:'Виктор Вембаньяма', p:'70%'}, {c:'Команда года', g:'Бостон Селтикс', p:'55%'}, {c:'Кроссовки года', g:'Nike GT Cut 3', p:'60%'}, {c:'Технологии', g:'Умный мяч', p:'40%'}, {c:'Турнир', g:'Олимпиада 2026', p:'80%'}, {c:'Восстановление', g:'Криотерапия', p:'45%'}],
+    votes: ['Баскетбольные тренировки', 'Развитие взрывной силы', 'Кардио-выносливость'],
+    news: [{t:'Новые правила FIBA 2026', c:'Баскетбол', f:'Судьи стали строже наказывать за контактную борьбу под кольцом.'}, {t:'Рекорд вертикального прыжка', c:'Рекорды', f:'Средний показатель вертикального прыжка среди юношей вырос на 5 см.'}, {t:'Важность восстановления', c:'Баскетбол', f:'Регулярная растяжка снижает риск травм коленей на 40%.'}, {t:'Стритбол становится олимпийским', c:'Рекорды', f:'Количество оборудованных площадок в городах увеличилось вдвое.'}, {t:'Интервальный бег для баскетбола', c:'Баскетбол', f:'Это лучше имитирует рваный ритм реальной игры на площадке.'}, {t:'Техника броска: новые данные', c:'Баскетбол', f:'Биомеханики доказали эффективность более высокого угла вылета мяча.'}]
+  }
+};
+
+let curPath = 'games';
+
+function render() {
+  const d = DATA[curPath];
+  const c = d.color;
+  document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn');
+  document.getElementById(`btn-${curPath}`).classList.add('active', d.cls);
+  
+  let h = `<h1 style="color:${c}">Путь: ${d.title}</h1>`;
+  
+  h += `<div class="card"><div class="text-gold mono" style="margin-bottom:10px">АНАЛИЗ ПРОФИЛЯ</div>`;
+  d.text.forEach(t => h += `<p style="margin-bottom:10px">${t}</p>`);
+  h += `</div>`;
+
+  h += `<h2 style="color:${c}">Рекорды выносливости</h2><div class="grid-4">`;
+  d.records.forEach(r => h += `<div class="card"><div class="record-lbl">${r.l}</div><div class="record-val" style="color:${c}">${r.v}</div><div class="record-cmt">${r.c}</div></div>`);
+  h += `</div>`;
+
+  h += `<h2 style="color:${c}">Топ-5 Направлений</h2>`;
+  d.top5.forEach((x, i) => {
+    h += `<div class="card top-item"><div class="top-rank" style="color:${c}">#${i+1}</div><div class="top-content">`;
+    h += `<div style="font-weight:700; font-size:1.1rem">${x.n}</div><div class="mono" style="color:#888; margin:5px 0">${x.h} • ${x.p}% прогресса</div>`;
+    h += `<div class="prog-track"><div class="prog-fill" style="width:${x.p}%; background:${c}"></div></div><div class="ach-grid">`;
+    x.a.forEach(a => h += `<div class="ach ${a.r?'rare':''}"><div class="ach-head"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>${a.n}</div><div style="color:#aaa; font-size:0.75rem">${a.d}</div><div class="ach-meta">${a.r?'★ Редкое':'Обычное'}</div></div>`);
+    h += `</div></div></div>`;
+  });
+
+  h += `<h2 style="color:${c}">Матрица Навыков</h2><div class="grid-3">`;
+  d.matrix.forEach(m => {
+    h += `<div class="card matrix-col"><h4 style="color:${c}">${m.t}</h4>`;
+    m.i.forEach(x => h += `<div class="m-item"><span>${x.n}</span><span class="mono">${x.v}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${x.v}%; background:${c}"></div></div>`);
+    h += `</div>`;
+  });
+  h += `</div>`;
+
+  h += `<h2 style="color:${c}">Активность</h2><div class="grid-3" style="grid-template-columns: 2fr 1fr">`;
+  h += `<div class="card"><div class="chart-box">`;
+  ['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'].forEach((m, i) => {
+    const v = 30 + Math.random() * 70;
+    h += `<div style="flex:1; display:flex; flex-direction:column; align-items:center"><div class="bar" style="height:${v}%; background:${c}"><div class="bar-tip">${Math.floor(v)} ч.<br>Главное событие</div></div><div class="bar-lbl">${m}</div></div>`;
+  });
+  h += `</div></div><div class="card">`;
+  [{l:'Утро',v:15,c:'#f59e0b'},{l:'День',v:25,c:c},{l:'Вечер',v:35,c:'#a855f7'},{l:'Ночь',v:25,c:'#10b981'}].forEach(x => {
+    h += `<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px"><div style="width:50px; font-size:0.8rem; color:#888">${x.l}</div><div style="flex:1; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden"><div style="height:100%; width:${x.v}%; background:${x.c}; border-radius:4px"></div></div><div class="mono" style="width:40px; text-align:right; font-size:0.8rem">${x.v}%</div></div>`;
+  });
+  h += `</div></div>`;
+
+  h += `<h2 style="color:${c}">Премия 2026</h2><div class="grid-3">`;
+  h += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">`;
+  d.awards.forEach(a => h += `<div class="winner"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><div class="mono text-gold" style="font-size:0.7rem">${a.c}</div><div style="font-weight:700; margin:4px 0">${a.g}</div><div class="mono" style="font-size:0.75rem; color:#888">${a.p} голосов</div></div>`);
+  h += `</div><div>`;
+  ['Главный прорыв', 'Самое сложное', 'Лучшая инвестиция'].forEach((nom, i) => {
+    h += `<div class="card" style="padding:15px; margin-bottom:10px"><div class="text-gold mono" style="font-size:0.8rem; margin-bottom:8px">🏆 ${nom}</div>`;
+    d.votes.forEach(v => h += `<div class="vote-opt" onclick="this.classList.toggle('sel')"><span>${v}</span><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>`);
+    h += `</div>`;
+  });
+  h += `</div></div>`;
+
+  h += `<h2 style="color:${c}">Дайджест</h2><div class="news-filters" id="n-filters">`;
+  const cats = ['Все', ...new Set(d.news.map(n => n.c))];
+  cats.forEach((cat, i) => h += `<div class="f-btn ${i===0?'act':''}" onclick="filterN('${cat}', this)">${cat}</div>`);
+  h += `</div><div class="grid-3" id="n-grid">`;
+  d.news.forEach(n => h += `<div class="card news-item" data-c="${n.c}" onclick="openM('${n.t.replace(/'/g, "\\'")}', '${n.c}', '${n.f.replace(/'/g, "\\'")}')"><div class="news-tag">${n.c}</div><div style="font-weight:600; margin-bottom:8px">${n.t}</div><div class="mono" style="font-size:0.75rem; color:#888">2026 год</div></div>`);
+  h += `</div>`;
+
+  h += `<div class="card" style="text-align:center; margin-top:40px; border-color:${c}"><h2 style="justify-content:center; color:${c}">Итоги Глеба 2026: ${d.title}</h2><p style="color:#888; margin-bottom:20px">Архетип: ${d.text[0].match(/<b>(.*?)<\/b>/)[1]} • Главный фокус: ${d.top5[0].n}</p><button class="btn btn-p" onclick="copyR()">📋 Копировать Отчёт</button></div>`;
+  
+  document.getElementById('app').innerHTML = h;
+}
+
+function filterN(cat, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('act'));
+  btn.classList.add('act');
+  document.querySelectorAll('.news-item').forEach(el => {
+    el.style.display = (cat === 'Все' || el.dataset.c === cat) ? 'block' : 'none';
+  });
+}
+
+function openM(t, c, f) {
+  document.getElementById('m-title').innerText = t;
+  document.getElementById('m-meta').innerText = c + ' • 2026';
+  document.getElementById('m-body').innerText = f;
+  document.getElementById('modal').classList.add('open');
+}
+
+function copyR() {
+  const d = DATA[curPath];
+  const txt = `🏆 ИТОГИ ГЛЕБА 2026: ${d.title}\n👤 Архетип: ${d.text[0].match(/<b>(.*?)<\/b>/)[1]}\n📊 Главный фокус: ${d.top5[0].n} (${d.top5[0].h})\n🔥 Достижение: ${d.top5[0].a[0].n}\n\n#Gleb2026 #ИтогиГода`;
+  navigator.clipboard.writeText(txt).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  });
+}
+
+// Init Nav
+const nav = document.getElementById('nav');
+Object.keys(DATA).forEach(k => {
+  const btn = document.createElement('div');
+  btn.className = 'nav-btn';
+  btn.id = `btn-${k}`;
+  btn.innerText = DATA[k].title;
+  btn.onclick = () => { curPath = k; render(); };
+  nav.appendChild(btn);
+});
+
+// Canvas BG
+const cvs = document.getElementById('bg-canvas');
+const ctx = cvs.getContext('2d');
+let pts = [];
+function resize() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+class Pt {
+  constructor() { this.x = Math.random()*cvs.width; this.y = Math.random()*cvs.height; this.vx = (Math.random()-.5)*.5; this.vy = (Math.random()-.5)*.5; this.c = Math.random()>.5?'#66c0f4':(Math.random()>.5?'#a855f7':'#10b981'); }
+  update() { this.x += this.vx; this.y += this.vy; if(this.x<0||this.x>cvs.width) this.vx*=-1; if(this.y<0||this.y>cvs.height) this.vy*=-1; }
+  draw() { ctx.fillStyle = this.c; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(this.x, this.y, 1.5, 0, Math.PI*2); ctx.fill(); }
+}
+for(let i=0; i<50; i++) pts.push(new Pt());
+function anim() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+  pts.forEach((p, i) => {
+    p.update(); p.draw();
+    for(let j=i; j<pts.length; j++) {
+      const dx = p.x - pts[j].x, dy = p.y - pts[j].y;
+      if(Math.sqrt(dx*dx + dy*dy) < 120) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+    }
+  });
+  requestAnimationFrame(anim);
+}
+anim();
+render(); // Load first path immediately
+</script>
+</body>
+</html>
